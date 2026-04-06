@@ -1,0 +1,851 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.wf-app{font-family:var(--font-sans);color:var(--color-text-primary);}
+.screen{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;}
+.topbar{background:#1D9E75;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{color:#fff;font-size:14px;font-weight:500;}
+.topbar-sub{color:#9FE1CB;font-size:11px;}
+.topbar-right{display:flex;gap:10px;align-items:center;}
+.topbar-user{background:rgba(255,255,255,0.2);color:#fff;font-size:11px;padding:4px 10px;border-radius:20px;}
+.notif-bell{position:relative;cursor:pointer;}
+.notif-bell-icon{width:28px;height:28px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;}
+.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;background:#E24B4A;border-radius:50%;border:1.5px solid #1D9E75;}
+.notif-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:12px;margin:8px 0;display:none;}
+.notif-panel.open{display:block;}
+.notif-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.notif-item:last-child{border-bottom:none;}
+.notif-dot-type{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.sidebar{background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);padding:12px 0;min-width:155px;flex-shrink:0;}
+.nav-item{padding:8px 16px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border-left:3px solid transparent;}
+.nav-item.active{color:#0F6E56;background:#E1F5EE;border-left-color:#1D9E75;font-weight:500;}
+.nav-item:hover:not(.active){background:var(--color-background-tertiary);}
+.nav-section{padding:8px 16px 4px;font-size:10px;color:var(--color-text-tertiary);font-weight:500;letter-spacing:0.05em;text-transform:uppercase;}
+.content{padding:14px;flex:1;min-width:0;}
+.layout{display:flex;min-height:420px;}
+.section-title{font-size:13px;font-weight:500;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;}
+.sheet-tag{font-size:9px;background:var(--color-background-info);color:var(--color-text-info);padding:1px 5px;border-radius:4px;margin-left:6px;font-weight:400;}
+.form-row{display:grid;gap:8px;margin-bottom:8px;}
+.form-row.two{grid-template-columns:1fr 1fr;}
+.form-row.three{grid-template-columns:1fr 1fr 1fr;}
+.field label{font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:3px;}
+.field input,.field select,.field textarea{width:100%;font-size:12px;padding:6px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);outline:none;}
+.field textarea{height:48px;resize:none;}
+.field input[readonly]{background:var(--color-background-secondary);color:var(--color-text-secondary);}
+.btn{font-size:11px;padding:6px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);white-space:nowrap;}
+.btn.primary{background:#1D9E75;border-color:#0F6E56;color:#fff;}
+.btn.danger{background:#FCEBEB;border-color:#F09595;color:#A32D2D;}
+.btn.info{background:#E6F1FB;border-color:#85B7EB;color:#185FA5;}
+.btn.amber{background:#FAEEDA;border-color:#FAC775;color:#854F0B;}
+.btn.sm{padding:3px 8px;font-size:10px;}
+.btn-row{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;display:inline-block;}
+.badge.green{background:#E1F5EE;color:#0F6E56;}
+.badge.amber{background:#FAEEDA;color:#854F0B;}
+.badge.red{background:#FCEBEB;color:#A32D2D;}
+.badge.blue{background:#E6F1FB;color:#185FA5;}
+.badge.gray{background:var(--color-background-secondary);color:var(--color-text-secondary);}
+.badge.purple{background:#EEEDFE;color:#3C3489;}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;}
+.metric .val{font-size:20px;font-weight:500;}
+.metric .lbl{font-size:10px;color:var(--color-text-secondary);margin-top:2px;}
+.tab-bar{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:10px;}
+.tab{padding:6px 12px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;}
+.tab.active{color:#1D9E75;border-bottom-color:#1D9E75;font-weight:500;}
+.search-filter-bar{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.search-filter-bar input{flex:1;min-width:120px;font-size:11px;padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);}
+.search-filter-bar select{font-size:11px;padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);}
+.mini-table{width:100%;border-collapse:collapse;font-size:11px;}
+.mini-table th{text-align:left;color:var(--color-text-tertiary);font-weight:500;font-size:10px;padding:5px 6px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap;}
+.mini-table td{padding:5px 6px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);}
+.mini-table tr:last-child td{border-bottom:none;}
+.mini-table tr:hover td{background:var(--color-background-secondary);}
+.action-btns{display:flex;gap:4px;}
+.history-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;margin-top:10px;}
+.history-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:10px 0;}
+.wa-box{background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:var(--border-radius-md);padding:8px 12px;font-size:11px;color:#0F6E56;margin-top:8px;}
+.edit-mode-banner{background:#FAEEDA;border:0.5px solid #FAC775;border-radius:var(--border-radius-md);padding:6px 10px;font-size:11px;color:#854F0B;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+.flow-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.flow-btn{font-size:11px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;}
+.flow-btn.active{background:#1D9E75;border-color:#0F6E56;color:#fff;}
+.step-label{font-size:10px;color:var(--color-text-tertiary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;}
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:72px;margin-top:6px;}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;}
+.chart-label{font-size:9px;color:var(--color-text-tertiary);text-align:center;margin-top:2px;}
+.login-wrap{display:flex;align-items:center;justify-content:center;background:var(--color-background-secondary);padding:24px;border-radius:var(--border-radius-lg);}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:24px;width:280px;}
+.logo-circle{width:44px;height:44px;background:#1D9E75;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:#fff;font-weight:500;font-size:15px;}
+.role-select{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.role-card{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;cursor:pointer;}
+.role-card.active{border-color:#1D9E75;background:#E1F5EE;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:8px;}
+</style>
+
+<div class="wf-app" style="padding:1rem 0;">
+
+<div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+  <span style="font-size:11px;color:var(--color-text-secondary);">View:</span>
+  <div class="flow-nav" id="mainNav" style="margin:0;">
+    <button class="flow-btn active" onclick="showView('login')">Login</button>
+    <button class="flow-btn" onclick="showView('trainer')">Trainer portal</button>
+    <button class="flow-btn" onclick="showView('admin')">Admin dashboard</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="view-login">
+  <div class="step-label">Step 1 — entry point for both roles</div>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="logo-circle">Ai</div>
+        <div style="font-size:14px;font-weight:500;">AiiTE Academy</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);">Internal management portal</div>
+      </div>
+      <div class="step-label" style="margin-bottom:5px;">Select your role</div>
+      <div class="role-select">
+        <div class="role-card active" id="trainerRole" onclick="selectRole('trainer')">
+          <div style="font-size:18px;margin-bottom:3px;">&#128203;</div>
+          <div style="font-size:11px;font-weight:500;">Trainer</div>
+          <div style="font-size:9px;color:var(--color-text-secondary);">Enter &amp; update data</div>
+        </div>
+        <div class="role-card" id="adminRole" onclick="selectRole('admin')">
+          <div style="font-size:18px;margin-bottom:3px;">&#128200;</div>
+          <div style="font-size:11px;font-weight:500;">Admin</div>
+          <div style="font-size:9px;color:var(--color-text-secondary);">View &amp; manage all</div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px;"><label>Username</label><input placeholder="e.g. sundar_trainer"/></div>
+      <div class="field" style="margin-bottom:12px;"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+      <button class="btn primary" style="width:100%;padding:9px;font-size:12px;" onclick="showView('trainer')">Sign in as Trainer →</button>
+      <div style="text-align:center;margin-top:8px;font-size:10px;color:var(--color-text-tertiary);">Each role shows a different portal after login</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAINER PORTAL -->
+<div id="view-trainer" style="display:none;">
+  <div class="step-label">Trainer portal — click any sidebar section</div>
+
+  <!-- Notification panel (outside screen) -->
+  <div id="trainerNotifPanel" class="notif-panel">
+    <div style="font-size:11px;font-weight:500;margin-bottom:6px;">Notifications</div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#E24B4A;"></div><div><div style="font-size:11px;">New escalation reported against you</div><div style="font-size:10px;color:var(--color-text-tertiary);">By Shifreen · 2 hrs ago</div></div></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#1D9E75;"></div><div><div style="font-size:11px;">Batch progress update reminder</div><div style="font-size:10px;color:var(--color-text-tertiary);">Jan 2026 Java B2 · not updated today</div></div></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#378ADD;"></div><div><div style="font-size:11px;">Enquiry assigned to you</div><div style="font-size:10px;color:var(--color-text-tertiary);">Priya R. · QA Automation · just now</div></div></div>
+  </div>
+
+  <div class="screen">
+    <div class="topbar">
+      <div><div class="topbar-title">AiiTE Academy</div><div class="topbar-sub">Trainer portal</div></div>
+      <div class="topbar-right">
+        <div class="notif-bell" onclick="toggleNotif('trainerNotifPanel')">
+          <div class="notif-bell-icon">&#128276;</div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="topbar-user">Sundar ▾</div>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <div class="nav-section">Daily</div>
+        <div class="nav-item active" onclick="showTS('worklog')">Work log</div>
+        <div class="nav-item" onclick="showTS('enquiry')">Enquiry followup</div>
+        <div class="nav-section">Batch</div>
+        <div class="nav-item" onclick="showTS('batchprogress')">Batch progress</div>
+        <div class="nav-item" onclick="showTS('students')">Students</div>
+        <div class="nav-item" onclick="showTS('assessment')">Assessment</div>
+        <div class="nav-item" onclick="showTS('mentorfeedback')">Mentor feedback</div>
+        <div class="nav-section">Placement</div>
+        <div class="nav-item" onclick="showTS('followup')">Student followup</div>
+        <div class="nav-item" onclick="showTS('placement')">Log placement</div>
+        <div class="nav-section">Other</div>
+        <div class="nav-item" onclick="showTS('escalation')">Report escalation</div>
+        <div class="nav-item" onclick="showTS('watercan')">Water can log</div>
+      </div>
+
+      <div class="content" id="trainerContent">
+
+        <!-- WORK LOG -->
+        <div id="ts-worklog">
+          <div class="section-title">Daily work log <span class="sheet-tag">→ Employee Performance Tracker</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'twl')">Add today's log</div>
+            <div class="tab" onclick="switchTab(this,'twl')">View history</div>
+          </div>
+          <div id="twl-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+              <div class="field"><label>Batch (optional)</label><select><option>Jan 2026 Java Batch 2</option><option>Feb 2026 Selenium Batch 1</option></select></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Work description</label><textarea placeholder="10:00–11:00  Java Batch 2 – OOP&#10;11:00–12:00  Selenium B1 – Waits..."></textarea></div>
+            <div class="form-row three">
+              <div class="field"><label>Working hours</label><input placeholder="6.5"/></div>
+              <div class="field"><label>Class hours</label><input placeholder="3.0"/></div>
+              <div class="field"><label>Star points (auto)</label><input value="1.50" readonly/></div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:11px;font-weight:500;margin-bottom:6px;color:var(--color-text-secondary);">WhatsApp auto-send <span class="sheet-tag">→ whatsapp-web.js</span></div>
+            <div class="form-row two">
+              <div class="field"><label>Send to</label><select><option>AiiTE Trainers Group</option><option>Admin only</option><option>Custom number</option></select></div>
+              <div class="field"><label>Preview</label><input value="Hi bros, work status (04/04)..." readonly/></div>
+            </div>
+            <div class="wa-box">Message auto-formatted on submit. You can preview before sending.</div>
+            <div class="btn-row">
+              <button class="btn primary">Submit + Send WhatsApp</button>
+              <button class="btn">Save draft</button>
+            </div>
+          </div>
+          <div id="twl-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <input placeholder="Search logs..."/>
+              <select><option>All months</option><option>April 2026</option><option>March 2026</option></select>
+            </div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Batch</th><th>Hours</th><th>Star pts</th><th>WA sent</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>Java B2</td><td>6.5h</td><td>1.50</td><td><span class="badge green">Sent</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>02 Apr</td><td>Selenium B1</td><td>5.0h</td><td>1.25</td><td><span class="badge green">Sent</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>01 Apr</td><td>—</td><td>3.0h</td><td>0.75</td><td><span class="badge red">Not sent</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- ENQUIRY FOLLOWUP -->
+        <div id="ts-enquiry" style="display:none;">
+          <div class="section-title">Enquiry followup <span class="sheet-tag">→ All enquiry sheets</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'tenq')">Add new enquiry</div>
+            <div class="tab" onclick="switchTab(this,'tenq')">Log followup call</div>
+            <div class="tab" onclick="switchTab(this,'tenq')">All enquiries</div>
+            <div class="tab" onclick="switchTab(this,'tenq')">Daily count</div>
+          </div>
+          <div id="tenq-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+              <div class="field"><label>Enquiry mode</label><select><option>Call</option><option>Walk-in</option><option>Online</option><option>Referral</option></select></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Candidate name</label><input placeholder="Full name"/></div>
+              <div class="field"><label>Contact number</label><input placeholder="10-digit"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Course enquired for</label><select><option>Fullstack QA Automation</option><option>Java Fullstack</option><option>Python</option><option>Salesforce</option><option>Playwright</option></select></div>
+              <div class="field"><label>Course suggested</label><select><option>Same as enquired</option><option>Fullstack QA Automation</option><option>Java Fullstack</option></select></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Source</label><select><option>Instagram</option><option>Google</option><option>Referral</option><option>Walk-in</option></select></div>
+              <div class="field"><label>Referred by</label><input placeholder="Name if referral"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Status</label><select><option>New</option><option>Followup</option><option>Converted</option><option>Not interested</option></select></div>
+              <div class="field"><label>Batch status</label><select><option>Available</option><option>Full</option><option>Upcoming</option></select></div>
+            </div>
+            <div class="btn-row"><button class="btn primary">Save enquiry</button></div>
+          </div>
+          <div id="tenq-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <input placeholder="Search by name or contact..."/>
+              <select><option>All statuses</option><option>Followup</option><option>New</option></select>
+            </div>
+            <div class="card" style="margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <div><span style="font-size:12px;font-weight:500;">Priya R.</span><span class="badge amber" style="margin-left:6px;">Followup</span></div>
+                <div style="font-size:10px;color:var(--color-text-tertiary);">QA Automation · Call</div>
+              </div>
+              <div class="form-row two">
+                <div class="field"><label>Call picked?</label><select><option>Yes</option><option>No</option></select></div>
+                <div class="field"><label>Followup date</label><input type="date" value="2026-04-04"/></div>
+              </div>
+              <div class="field" style="margin-bottom:6px;"><label>Response from candidate</label><input placeholder="What they said..."/></div>
+              <div class="form-row two">
+                <div class="field"><label>Ticket status</label><select><option>Open</option><option>Closed</option><option>Pending</option></select></div>
+                <div class="field"><label>Details pitched?</label><select><option>Yes</option><option>No</option></select></div>
+              </div>
+              <div class="btn-row"><button class="btn primary">Log call</button></div>
+              <div class="history-box">
+                <div class="history-title">Previous followup calls</div>
+                <table class="mini-table">
+                  <tr><th>Date</th><th>Picked?</th><th>Response</th><th>Attempt</th></tr>
+                  <tr><td>01 Apr</td><td><span class="badge green">Yes</span></td><td>Interested, will call back</td><td>#1</td></tr>
+                  <tr><td>28 Mar</td><td><span class="badge red">No</span></td><td>Not picked</td><td>#2</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div id="tenq-tab2" style="display:none;">
+            <div class="search-filter-bar">
+              <input placeholder="Search name / contact..."/>
+              <select><option>All statuses</option><option>New</option><option>Followup</option><option>Converted</option><option>Not interested</option></select>
+              <select><option>All courses</option><option>QA Automation</option><option>Java Fullstack</option></select>
+              <select><option>All dates</option><option>This week</option><option>This month</option></select>
+            </div>
+            <table class="mini-table">
+              <tr><th>Name</th><th>Contact</th><th>Course</th><th>Source</th><th>Calls</th><th>Status</th><th>Actions</th></tr>
+              <tr><td>Priya R.</td><td>98765…</td><td>QA Auto</td><td>Walk-in</td><td>2</td><td><span class="badge amber">Followup</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+              <tr><td>Karan M.</td><td>91234…</td><td>Java FS</td><td>Call</td><td>1</td><td><span class="badge blue">New</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+              <tr><td>Divya S.</td><td>99001…</td><td>Salesforce</td><td>Referral</td><td>4</td><td><span class="badge green">Converted</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            </table>
+          </div>
+          <div id="tenq-tab3" style="display:none;">
+            <div class="form-row three">
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+              <div class="field"><label>Call enquiries</label><input placeholder="0"/></div>
+              <div class="field"><label>Walk-in enquiries</label><input placeholder="0"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Total (auto-calc)</label><input value="0" readonly/></div>
+              <div class="field"><label>Course suggested by us</label><input placeholder="e.g. QA Automation"/></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Remarks</label><input placeholder="Any notes for today's count"/></div>
+            <div class="btn-row"><button class="btn primary">Save daily count</button></div>
+            <div class="history-box" style="margin-top:10px;">
+              <div class="history-title">Recent daily counts</div>
+              <table class="mini-table">
+                <tr><th>Date</th><th>Calls</th><th>Walk-ins</th><th>Total</th><th>Actions</th></tr>
+                <tr><td>03 Apr</td><td>5</td><td>3</td><td>8</td><td><button class="btn sm">Edit</button></td></tr>
+                <tr><td>02 Apr</td><td>4</td><td>1</td><td>5</td><td><button class="btn sm">Edit</button></td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BATCH PROGRESS -->
+        <div id="ts-batchprogress" style="display:none;">
+          <div class="section-title">Batch progress <span class="sheet-tag">→ Batch Count Details</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'tbp')">Add update</div>
+            <div class="tab" onclick="switchTab(this,'tbp')">View history</div>
+          </div>
+          <div id="tbp-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Select batch</label><select><option>Jan 2026 Java Batch 2</option><option>Feb 2026 Selenium Batch 1</option><option>Mar 2026 Playwright Batch 1</option></select></div>
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Last topic covered</label><input placeholder="e.g. Exception handling"/></div>
+              <div class="field"><label>Session hours</label><input placeholder="1.5"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Phase</label><select><option>Phase 1</option><option>Phase 2</option><option>Phase 3</option><option>Project</option><option>Completed</option></select></div>
+              <div class="field"><label>Phase completion date</label><input type="date"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Next phase start date</label><input type="date"/></div>
+              <div class="field"><label>Session type</label><select><option>Regular</option><option>Crash</option><option>Recorded</option></select></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Remarks</label><textarea placeholder="Notes about this session..."></textarea></div>
+            <div class="btn-row"><button class="btn primary">Save progress</button><button class="btn">Cancel</button></div>
+          </div>
+          <div id="tbp-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <select><option>Jan 2026 Java Batch 2</option><option>Feb 2026 Selenium Batch 1</option></select>
+              <select><option>All phases</option><option>Phase 1</option><option>Phase 2</option></select>
+              <input placeholder="Search topic..."/>
+            </div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Topic</th><th>Hours</th><th>Phase</th><th>Remarks</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>Exception handling</td><td>1.5h</td><td><span class="badge blue">Phase 2</span></td><td>Good progress</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+              <tr><td>01 Apr</td><td>Inheritance</td><td>2.0h</td><td><span class="badge blue">Phase 2</span></td><td>—</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+              <tr><td>28 Mar</td><td>OOP Intro</td><td>1.5h</td><td><span class="badge purple">Phase 1</span></td><td>Completed phase 1</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- STUDENTS -->
+        <div id="ts-students" style="display:none;">
+          <div class="section-title">Students <span class="sheet-tag">→ Batch Details sheet</span>
+            <button class="btn primary sm" onclick="">+ Add student</button>
+          </div>
+          <div class="search-filter-bar">
+            <input placeholder="Search by name or phone..."/>
+            <select><option>All batches</option><option>Jan 2026 Java B2</option><option>Feb 2026 Selenium B1</option></select>
+            <select><option>All courses</option><option>QA Automation</option><option>Java Fullstack</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Name</th><th>Phone</th><th>Batch</th><th>Course</th><th>Cert. no.</th><th>Actions</th></tr>
+            <tr><td>Bhuvaneswari</td><td>877863…</td><td>Jun 2024 Java B1</td><td>QA Auto</td><td>AiiTENCS0098</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            <tr><td>Niraj</td><td>902552…</td><td>Sep 2024 Batch</td><td>QA Auto</td><td>AiiTENCS0105</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            <tr><td>Geetha</td><td>860881…</td><td>Nov 2024 Java B</td><td>QA Auto</td><td>AiiTENCS0099</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            <tr><td>Indhu S</td><td>902530…</td><td>Aug 2024 Java FS</td><td>Java FS</td><td>AiiTENCS0101</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+          </table>
+          <div class="edit-mode-banner" style="margin-top:10px;display:flex;">
+            <span>&#9998; Editing: Niraj · Sep 2024 Batch</span>
+            <button class="btn sm" onclick="">&#10005; Cancel edit</button>
+          </div>
+          <div class="form-row two" style="margin-top:8px;">
+            <div class="field"><label>Candidate name</label><input value="L Niraj"/></div>
+            <div class="field"><label>Phone</label><input value="9025524208"/></div>
+          </div>
+          <div class="form-row two">
+            <div class="field"><label>Email</label><input value="nirajnj280@gmail.com"/></div>
+            <div class="field"><label>WhatsApp</label><input value="9025524208"/></div>
+          </div>
+          <div class="btn-row"><button class="btn primary">Save changes</button><button class="btn">Cancel</button></div>
+        </div>
+
+        <!-- ASSESSMENT -->
+        <div id="ts-assessment" style="display:none;">
+          <div class="section-title">Batch assessment <span class="sheet-tag">→ Batch Assessment Report</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'tasm')">Add assessment</div>
+            <div class="tab" onclick="switchTab(this,'tasm')">View history</div>
+          </div>
+          <div id="tasm-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+              <div class="field"><label>Select batch</label><select><option>Jan 2026 Java Batch 2</option><option>Feb 2026 Selenium Batch 1</option></select></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Candidate name</label><input placeholder="Student being assessed"/></div>
+              <div class="field"><label>Topic covered</label><input placeholder="e.g. OOP – Polymorphism"/></div>
+            </div>
+            <div class="form-row three">
+              <div class="field"><label>No. of participants</label><input placeholder="8"/></div>
+              <div class="field"><label>Session hours</label><input placeholder="1.0"/></div>
+              <div class="field"><label>Questions asked</label><input placeholder="3"/></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Question</label><input placeholder="What question was asked?"/></div>
+            <div class="form-row two">
+              <div class="field"><label>Feedback / rating</label><select><option>Excellent</option><option>Good</option><option>Average</option><option>Needs improvement</option></select></div>
+              <div class="field"><label>Outcome / remarks</label><input placeholder="Ready for next phase?"/></div>
+            </div>
+            <div class="btn-row"><button class="btn primary">Save assessment</button></div>
+          </div>
+          <div id="tasm-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <select><option>All batches</option><option>Jan 2026 Java B2</option></select>
+              <input placeholder="Search topic or candidate..."/>
+              <select><option>All ratings</option><option>Excellent</option><option>Good</option><option>Needs improvement</option></select>
+            </div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Candidate</th><th>Topic</th><th>Questions</th><th>Rating</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>Bhuvaneswari</td><td>Exception handling</td><td>3</td><td><span class="badge green">Excellent</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>01 Apr</td><td>Niraj</td><td>Inheritance</td><td>2</td><td><span class="badge amber">Good</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- MENTOR FEEDBACK -->
+        <div id="ts-mentorfeedback" style="display:none;">
+          <div class="section-title">Mentor feedback <span class="sheet-tag">→ Mentor Feedback Status</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'tmf')">Update status</div>
+            <div class="tab" onclick="switchTab(this,'tmf')">View history</div>
+          </div>
+          <div id="tmf-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Select batch</label><select><option>Jan 2026 Java Batch 2</option><option>Feb 2026 Selenium Batch 1</option></select></div>
+              <div class="field"><label>Total members</label><input placeholder="12"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Form shared?</label><select><option>Yes</option><option>No</option></select></div>
+              <div class="field"><label>Google form link</label><input placeholder="https://forms.google.com/..."/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Responses received</label><input placeholder="9"/></div>
+              <div class="field"><label>Pending (auto)</label><input value="3" readonly/></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Followup notes</label><textarea placeholder="Who needs reminder..."></textarea></div>
+            <div class="btn-row"><button class="btn primary">Save</button></div>
+          </div>
+          <div id="tmf-tab1" style="display:none;">
+            <table class="mini-table">
+              <tr><th>Date</th><th>Batch</th><th>Members</th><th>Received</th><th>Pending</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>Java B2</td><td>12</td><td>9</td><td>3</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>20 Mar</td><td>Selenium B1</td><td>15</td><td>15</td><td>0</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- STUDENT FOLLOWUP -->
+        <div id="ts-followup" style="display:none;">
+          <div class="section-title">Student followup <span class="sheet-tag">→ Project Followup + Playwright Followup</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'tsf')">Log followup</div>
+            <div class="tab" onclick="switchTab(this,'tsf')">View history</div>
+          </div>
+          <div id="tsf-tab0">
+            <div class="search-filter-bar">
+              <input placeholder="Search student..."/>
+              <select><option>All types</option><option>Project class</option><option>Playwright</option></select>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Select student</label><select><option>Bhuvaneswari – Java B1</option><option>Niraj – Sep 2024</option><option>Geetha – Nov 2024</option></select></div>
+              <div class="field"><label>Followup type</label><select><option>Project class</option><option>Playwright</option><option>General</option></select></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Call picked?</label><select><option>Yes</option><option>No</option><option>Busy</option></select></div>
+              <div class="field"><label>Last contact date</label><input type="date" value="2026-04-04"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Resume status</label><select><option>Ready</option><option>In progress</option><option>Not started</option></select></div>
+              <div class="field"><label>Interview calls</label><input placeholder="2"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Rounds cleared</label><input placeholder="1"/></div>
+              <div class="field"><label>Interested? (Playwright)</label><select><option>Yes</option><option>No</option><option>Maybe</option></select></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Remarks</label><textarea placeholder="Notes from call..."></textarea></div>
+            <div class="btn-row"><button class="btn primary">Save followup</button></div>
+          </div>
+          <div id="tsf-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <select><option>All students</option><option>Bhuvaneswari</option><option>Niraj</option></select>
+              <select><option>All types</option><option>Project class</option><option>Playwright</option></select>
+            </div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Student</th><th>Type</th><th>Picked?</th><th>Rounds</th><th>Remarks</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>Niraj</td><td>Project</td><td><span class="badge green">Yes</span></td><td>2</td><td>2nd round cleared</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>01 Apr</td><td>Geetha</td><td>Playwright</td><td><span class="badge red">No</span></td><td>0</td><td>Not picking up</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- PLACEMENT -->
+        <div id="ts-placement" style="display:none;">
+          <div class="section-title">Log placement <span class="sheet-tag">→ Placements table</span></div>
+          <div class="form-row two">
+            <div class="field"><label>Select student</label><select><option>Bhuvaneswari – Java B1</option><option>Niraj – Sep 2024</option></select></div>
+            <div class="field"><label>Company name</label><input placeholder="Infosys, Zoho, TCS..."/></div>
+          </div>
+          <div class="form-row two">
+            <div class="field"><label>Role offered</label><input placeholder="QA Automation Engineer"/></div>
+            <div class="field"><label>Rounds cleared</label><input placeholder="3"/></div>
+          </div>
+          <div class="form-row two">
+            <div class="field"><label>Placed date</label><input type="date" value="2026-04-04"/></div>
+            <div class="field"><label>Status</label><select><option>Placed</option><option>Offer pending</option><option>Rejected</option></select></div>
+          </div>
+          <div class="btn-row"><button class="btn primary">Log placement</button></div>
+          <div class="history-box" style="margin-top:10px;">
+            <div class="history-title">Recent placements logged</div>
+            <table class="mini-table">
+              <tr><th>Student</th><th>Company</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+              <tr><td>Bhuvaneswari</td><td>Infosys</td><td>QA Engineer</td><td><span class="badge green">Placed</span></td><td><div class="action-btns"><button class="btn sm">Edit</button></div></td></tr>
+              <tr><td>Indhu S</td><td>Wipro</td><td>QA Analyst</td><td><span class="badge amber">Offer pending</span></td><td><div class="action-btns"><button class="btn sm">Edit</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- ESCALATION -->
+        <div id="ts-escalation" style="display:none;">
+          <div class="section-title">Report escalation <span class="sheet-tag">→ Escalation Tracker</span></div>
+          <div class="form-row two">
+            <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+            <div class="field"><label>Trainer being reported</label><select><option>Sundar</option><option>Aadil</option><option>Nizam</option><option>Sathya</option><option>Karthik</option><option>Shifreen</option></select></div>
+          </div>
+          <div class="field" style="margin-bottom:8px;"><label>Description of issue</label><textarea placeholder="e.g. Batch count sheet not updated for 3 days..."></textarea></div>
+          <div class="form-row two">
+            <div class="field"><label>Reported by</label><input value="Sundar" readonly/></div>
+            <div class="field"><label>No. of times repeated</label><input placeholder="2"/></div>
+          </div>
+          <div class="btn-row"><button class="btn danger">Submit escalation</button></div>
+          <div class="history-box" style="margin-top:10px;">
+            <div class="history-title">My escalation history</div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Against</th><th>Issue</th><th>Status</th></tr>
+              <tr><td>02 Apr</td><td>Aadil</td><td>Batch count not updated</td><td><span class="badge red">Open</span></td></tr>
+              <tr><td>18 Mar</td><td>Nizam</td><td>Assessment pending</td><td><span class="badge green">Resolved</span></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- WATER CAN -->
+        <div id="ts-watercan" style="display:none;">
+          <div class="section-title">Water can log <span class="sheet-tag">→ Water Can Details</span></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'twc')">Add entry</div>
+            <div class="tab" onclick="switchTab(this,'twc')">View history</div>
+          </div>
+          <div id="twc-tab0">
+            <div class="form-row two">
+              <div class="field"><label>Date</label><input type="date" value="2026-04-04"/></div>
+              <div class="field"><label>RO water cans (₹40 each)</label><input placeholder="2" oninput="calcWater()"/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Bisleri cans (₹120 each)</label><input placeholder="1" oninput="calcWater()"/></div>
+              <div class="field"><label>Total cans (auto)</label><input id="totalCans" value="3" readonly/></div>
+            </div>
+            <div class="form-row two">
+              <div class="field"><label>Total amount (auto)</label><input id="totalAmt" value="₹200" readonly/></div>
+              <div class="field"><label>Payment status</label><select><option>Paid</option><option>Balance</option><option>Partial</option></select></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>Balance amount (if partial/balance)</label><input placeholder="e.g. 120"/></div>
+            <div class="btn-row"><button class="btn primary">Save water log</button></div>
+          </div>
+          <div id="twc-tab1" style="display:none;">
+            <div class="search-filter-bar">
+              <select><option>All months</option><option>April 2026</option><option>March 2026</option></select>
+              <select><option>All statuses</option><option>Paid</option><option>Balance</option></select>
+            </div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>RO</th><th>Bisleri</th><th>Total</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+              <tr><td>03 Apr</td><td>2</td><td>1</td><td>3</td><td>₹200</td><td><span class="badge green">Paid</span></td><td><div class="action-btns"><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+              <tr><td>01 Apr</td><td>3</td><td>0</td><td>3</td><td>₹120</td><td><span class="badge red">Balance</span></td><td><div class="action-btns"><button class="btn sm">Edit</button><button class="btn sm danger">Del</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="view-admin" style="display:none;">
+  <div class="step-label">Admin dashboard — view, manage and act</div>
+  <div id="adminNotifPanel" class="notif-panel">
+    <div style="font-size:11px;font-weight:500;margin-bottom:6px;">Notifications <span class="badge red" style="margin-left:4px;">4 new</span></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#E24B4A;"></div><div><div style="font-size:11px;">New escalation — Aadil flagged by Sundar</div><div style="font-size:10px;color:var(--color-text-tertiary);">2 hrs ago · Batch count not updated</div></div></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#378ADD;"></div><div><div style="font-size:11px;">New enquiry — Priya R. (Walk-in)</div><div style="font-size:10px;color:var(--color-text-tertiary);">1 hr ago · QA Automation</div></div></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#1D9E75;"></div><div><div style="font-size:11px;">Placement update — Niraj · Zoho · Offer pending</div><div style="font-size:10px;color:var(--color-text-tertiary);">30 mins ago</div></div></div>
+    <div class="notif-item"><div class="notif-dot-type" style="background:#EF9F27;"></div><div><div style="font-size:11px;">Mentor feedback pending — Java B2 (3 not responded)</div><div style="font-size:10px;color:var(--color-text-tertiary);">Today · Sundar's batch</div></div></div>
+  </div>
+  <div class="screen">
+    <div class="topbar">
+      <div><div class="topbar-title">AiiTE Academy — Admin</div><div class="topbar-sub">Management dashboard</div></div>
+      <div class="topbar-right">
+        <div class="notif-bell" onclick="toggleNotif('adminNotifPanel')">
+          <div class="notif-bell-icon">&#128276;</div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="topbar-user">Admin ▾</div>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="showAS('dashboard')">Dashboard</div>
+        <div class="nav-item" onclick="showAS('trainers')">Trainer performance</div>
+        <div class="nav-item" onclick="showAS('batches')">Batches</div>
+        <div class="nav-item" onclick="showAS('courses')">Courses &amp; fees</div>
+        <div class="nav-section">Enquiry</div>
+        <div class="nav-item" onclick="showAS('enquiries')">Enquiry pipeline</div>
+        <div class="nav-item" onclick="showAS('escalations')">Escalations</div>
+        <div class="nav-section">Placement</div>
+        <div class="nav-item" onclick="showAS('placements')">Placements</div>
+        <div class="nav-section">Finance</div>
+        <div class="nav-item" onclick="showAS('watercan')">Water can</div>
+      </div>
+
+      <div class="content" id="adminContent">
+
+        <div id="as-dashboard">
+          <div class="metric-grid">
+            <div class="metric"><div class="val" style="color:#1D9E75;">24</div><div class="lbl">Active batches</div></div>
+            <div class="metric"><div class="val">186</div><div class="lbl">Total students</div></div>
+            <div class="metric"><div class="val" style="color:#185FA5;">47</div><div class="lbl">Enquiries this month</div></div>
+            <div class="metric"><div class="val" style="color:#A32D2D;">3</div><div class="lbl">Open escalations</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="card">
+              <div style="font-size:11px;font-weight:500;margin-bottom:4px;">Star points — April 2026</div>
+              <div class="chart-bar-wrap">
+                <div style="display:flex;flex-direction:column;align-items:center;flex:1;"><div class="chart-bar" style="height:64px;background:#1D9E75;"></div><div class="chart-label">Sundar<br/>18.5</div></div>
+                <div style="display:flex;flex-direction:column;align-items:center;flex:1;"><div class="chart-bar" style="height:50px;background:#378ADD;"></div><div class="chart-label">Aadil<br/>14.2</div></div>
+                <div style="display:flex;flex-direction:column;align-items:center;flex:1;"><div class="chart-bar" style="height:38px;background:#EF9F27;"></div><div class="chart-label">Nizam<br/>10.8</div></div>
+                <div style="display:flex;flex-direction:column;align-items:center;flex:1;"><div class="chart-bar" style="height:28px;background:#D4537E;"></div><div class="chart-label">Sathya<br/>8.1</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:11px;font-weight:500;margin-bottom:6px;">Enquiry funnel</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;color:var(--color-text-secondary);">New</span><span class="badge blue">47</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;color:var(--color-text-secondary);">In followup</span><span class="badge amber">28</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;color:var(--color-text-secondary);">Converted</span><span class="badge green">11</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--color-text-secondary);">Not interested</span><span class="badge red">8</span></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:8px;">
+            <div style="font-size:11px;font-weight:500;margin-bottom:6px;">Open escalations <span class="badge red" style="margin-left:4px;">3</span></div>
+            <table class="mini-table">
+              <tr><th>Date</th><th>Trainer</th><th>Issue</th><th>By</th><th>Admin action</th></tr>
+              <tr><td>04 Apr</td><td>Aadil</td><td>Batch count not updated</td><td>Sundar</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm primary">Resolve</button></div></td></tr>
+              <tr><td>04 Apr</td><td>Sundar</td><td>Placement ratio missing</td><td>Shifreen</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm primary">Resolve</button></div></td></tr>
+              <tr><td>02 Apr</td><td>Nizam</td><td>Assessment pending</td><td>Shifreen</td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm amber">Acknowledge</button></div></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div id="as-trainers" style="display:none;">
+          <div class="section-title">Trainer performance <span class="sheet-tag">→ Employee Performance Tracker</span></div>
+          <div class="search-filter-bar">
+            <select><option>April 2026</option><option>March 2026</option><option>Feb 2026</option></select>
+            <select><option>All trainers</option><option>Sundar</option><option>Aadil</option><option>Nizam</option><option>Sathya</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Trainer</th><th>Days logged</th><th>Total hrs</th><th>Class hrs</th><th>Star pts</th><th>Escalations</th><th>Details</th></tr>
+            <tr><td>Sundar</td><td>22</td><td>154h</td><td>66h</td><td><b>18.5</b></td><td><span class="badge green">0</span></td><td><button class="btn sm info">View logs</button></td></tr>
+            <tr><td>Aadil</td><td>20</td><td>140h</td><td>58h</td><td><b>14.2</b></td><td><span class="badge red">2</span></td><td><button class="btn sm info">View logs</button></td></tr>
+            <tr><td>Nizam</td><td>18</td><td>126h</td><td>44h</td><td><b>10.8</b></td><td><span class="badge amber">1</span></td><td><button class="btn sm info">View logs</button></td></tr>
+            <tr><td>Sathya</td><td>16</td><td>112h</td><td>33h</td><td><b>8.1</b></td><td><span class="badge green">0</span></td><td><button class="btn sm info">View logs</button></td></tr>
+          </table>
+        </div>
+
+        <div id="as-batches" style="display:none;">
+          <div class="section-title">All batches <span class="sheet-tag">→ Batch Count Details + Batch Details</span></div>
+          <div class="search-filter-bar">
+            <input placeholder="Search batch name..."/>
+            <select><option>All statuses</option><option>Ongoing</option><option>Upcoming</option><option>Completed</option></select>
+            <select><option>All courses</option><option>QA Automation</option><option>Java Fullstack</option><option>Playwright</option></select>
+            <select><option>All trainers</option><option>Sundar</option><option>Aadil</option><option>Karthik</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Batch name</th><th>Course</th><th>Trainer</th><th>Phase</th><th>Students</th><th>Last topic</th><th>Status</th><th>Admin actions</th></tr>
+            <tr><td>Jan 2026 Java B2</td><td>Java FS</td><td>Sundar</td><td>Phase 2</td><td>8</td><td>Exception handling</td><td><span class="badge green">Ongoing</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            <tr><td>Feb 2026 Selenium B1</td><td>QA Auto</td><td>Aadil</td><td>Phase 1</td><td>12</td><td>Waits</td><td><span class="badge green">Ongoing</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            <tr><td>Mar 2026 Playwright B1</td><td>Playwright</td><td>Karthik</td><td>Phase 1</td><td>6</td><td>TypeScript intro</td><td><span class="badge blue">New</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+          </table>
+        </div>
+
+        <div id="as-courses" style="display:none;">
+          <div class="section-title">Courses &amp; fees <span class="sheet-tag">→ All Course Fee and Trainer Details</span></div>
+          <table class="mini-table">
+            <tr><th>Course</th><th>Fee</th><th>Duration</th><th>Mode</th><th>Trainers</th><th>Brochure</th><th>Content</th><th>Actions</th></tr>
+            <tr><td>QA Automation</td><td>₹35,000</td><td>6 mo</td><td>Offline</td><td>Sundar, Karthik</td><td><span class="badge green">Ready</span></td><td><span class="badge green">Given</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            <tr><td>Java Fullstack</td><td>₹30,000</td><td>5 mo</td><td>Offline</td><td>Britto</td><td><span class="badge amber">Pending</span></td><td><span class="badge green">Given</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+            <tr><td>Salesforce</td><td>₹28,000</td><td>6 mo</td><td>Online</td><td>Ganesh</td><td><span class="badge green">Ready</span></td><td><span class="badge red">Not given</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm">Edit</button></div></td></tr>
+          </table>
+        </div>
+
+        <div id="as-enquiries" style="display:none;">
+          <div class="section-title">Enquiry pipeline <span class="sheet-tag">→ All enquiry sheets</span></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="val" style="color:#185FA5;">47</div><div class="lbl">Total</div></div>
+            <div class="metric"><div class="val" style="color:#854F0B;">28</div><div class="lbl">In followup</div></div>
+            <div class="metric"><div class="val" style="color:#1D9E75;">11</div><div class="lbl">Converted</div></div>
+            <div class="metric"><div class="val" style="color:#A32D2D;">8</div><div class="lbl">Not interested</div></div>
+          </div>
+          <div class="search-filter-bar">
+            <input placeholder="Search name / contact..."/>
+            <select><option>All statuses</option><option>New</option><option>Followup</option><option>Converted</option><option>Not interested</option></select>
+            <select><option>All trainers</option><option>Sundar</option><option>Aadil</option><option>Sathya</option></select>
+            <select><option>All dates</option><option>This week</option><option>This month</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Name</th><th>Course</th><th>Mode</th><th>Assigned to</th><th>Calls</th><th>Status</th><th>Admin actions</th></tr>
+            <tr><td>Priya R.</td><td>QA Auto</td><td>Walk-in</td><td>Sathya</td><td>2</td><td><span class="badge amber">Followup</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm amber">Reassign</button></div></td></tr>
+            <tr><td>Karan M.</td><td>Java FS</td><td>Call</td><td>Aadil</td><td>1</td><td><span class="badge blue">New</span></td><td><div class="action-btns"><button class="btn sm info">View</button><button class="btn sm amber">Reassign</button></div></td></tr>
+            <tr><td>Divya S.</td><td>Salesforce</td><td>Referral</td><td>Sundar</td><td>4</td><td><span class="badge green">Converted</span></td><td><div class="action-btns"><button class="btn sm info">View</button></div></td></tr>
+          </table>
+        </div>
+
+        <div id="as-escalations" style="display:none;">
+          <div class="section-title">Escalations <span class="sheet-tag">→ Escalation Tracker</span></div>
+          <div class="search-filter-bar">
+            <input placeholder="Search trainer or issue..."/>
+            <select><option>All statuses</option><option>Open</option><option>Acknowledged</option><option>Resolved</option></select>
+            <select><option>All trainers</option><option>Sundar</option><option>Aadil</option><option>Nizam</option></select>
+            <select><option>All dates</option><option>This week</option><option>This month</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Date</th><th>Trainer</th><th>Issue</th><th>Reported by</th><th>Count</th><th>Status</th><th>Admin action</th></tr>
+            <tr><td>04 Apr</td><td>Aadil</td><td>Batch count not updated</td><td>Sundar</td><td>2</td><td><span class="badge red">Open</span></td><td><div class="action-btns"><button class="btn sm primary">Resolve</button><button class="btn sm amber">Acknowledge</button></div></td></tr>
+            <tr><td>04 Apr</td><td>Sundar</td><td>Placement ratio missing</td><td>Shifreen</td><td>2</td><td><span class="badge red">Open</span></td><td><div class="action-btns"><button class="btn sm primary">Resolve</button><button class="btn sm amber">Acknowledge</button></div></td></tr>
+            <tr><td>02 Apr</td><td>Nizam</td><td>Assessment sheet pending</td><td>Shifreen</td><td>1</td><td><span class="badge amber">Acknowledged</span></td><td><div class="action-btns"><button class="btn sm primary">Resolve</button></div></td></tr>
+            <tr><td>28 Mar</td><td>Karthik</td><td>Batch count missing</td><td>Sundar</td><td>1</td><td><span class="badge green">Resolved</span></td><td><div class="action-btns"><button class="btn sm info">View</button></div></td></tr>
+          </table>
+        </div>
+
+        <div id="as-placements" style="display:none;">
+          <div class="section-title">Placements <span class="sheet-tag">→ Placements + Student Followups</span></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="val" style="color:#1D9E75;">23</div><div class="lbl">Placed</div></div>
+            <div class="metric"><div class="val" style="color:#854F0B;">9</div><div class="lbl">In process</div></div>
+            <div class="metric"><div class="val">14</div><div class="lbl">Interviews ongoing</div></div>
+            <div class="metric"><div class="val" style="color:#185FA5;">78%</div><div class="lbl">Placement rate</div></div>
+          </div>
+          <div class="search-filter-bar">
+            <input placeholder="Search student or company..."/>
+            <select><option>All statuses</option><option>Placed</option><option>Offer pending</option><option>In process</option></select>
+            <select><option>All batches</option><option>Jun 2024 Java B1</option><option>Sep 2024 Batch</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Student</th><th>Batch</th><th>Company</th><th>Role</th><th>Rounds</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+            <tr><td>Bhuvaneswari</td><td>Jun 2024 B1</td><td>Infosys</td><td>QA Engineer</td><td>3</td><td>01 Apr</td><td><span class="badge green">Placed</span></td><td><button class="btn sm info">View</button></td></tr>
+            <tr><td>Niraj</td><td>Sep 2024</td><td>Zoho</td><td>Automation Tester</td><td>2</td><td>03 Apr</td><td><span class="badge amber">Offer pending</span></td><td><button class="btn sm info">View</button></td></tr>
+            <tr><td>Geetha</td><td>Nov 2024 B</td><td>Wipro</td><td>QA Analyst</td><td>1</td><td>02 Apr</td><td><span class="badge blue">In process</span></td><td><button class="btn sm info">View</button></td></tr>
+          </table>
+        </div>
+
+        <div id="as-watercan" style="display:none;">
+          <div class="section-title">Water can expenses <span class="sheet-tag">→ Water Can Details</span></div>
+          <div class="metric-grid">
+            <div class="metric"><div class="val">42</div><div class="lbl">Cans this month</div></div>
+            <div class="metric"><div class="val" style="color:#185FA5;">₹2,840</div><div class="lbl">Total spent</div></div>
+            <div class="metric"><div class="val" style="color:#1D9E75;">₹2,560</div><div class="lbl">Paid</div></div>
+            <div class="metric"><div class="val" style="color:#A32D2D;">₹280</div><div class="lbl">Balance</div></div>
+          </div>
+          <div class="search-filter-bar">
+            <select><option>April 2026</option><option>March 2026</option></select>
+            <select><option>All statuses</option><option>Paid</option><option>Balance</option><option>Partial</option></select>
+          </div>
+          <table class="mini-table">
+            <tr><th>Date</th><th>RO</th><th>Bisleri</th><th>Total</th><th>Amount</th><th>Status</th><th>Balance</th></tr>
+            <tr><td>04 Apr</td><td>2</td><td>1</td><td>3</td><td>₹200</td><td><span class="badge green">Paid</span></td><td>—</td></tr>
+            <tr><td>02 Apr</td><td>3</td><td>0</td><td>3</td><td>₹120</td><td><span class="badge red">Balance</span></td><td>₹120</td></tr>
+            <tr><td>01 Apr</td><td>2</td><td>2</td><td>4</td><td>₹320</td><td><span class="badge green">Paid</span></td><td>—</td></tr>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const tsSections=['worklog','enquiry','batchprogress','students','assessment','mentorfeedback','followup','placement','escalation','watercan'];
+const asSections=['dashboard','trainers','batches','courses','enquiries','escalations','placements','watercan'];
+
+function showView(v){
+  ['login','trainer','admin'].forEach(x=>{document.getElementById('view-'+x).style.display='none';});
+  document.getElementById('view-'+v).style.display='block';
+  document.querySelectorAll('#mainNav .flow-btn').forEach((b,i)=>{b.classList.toggle('active',['login','trainer','admin'][i]===v);});
+}
+
+function showTS(s){
+  tsSections.forEach(x=>{const e=document.getElementById('ts-'+x);if(e)e.style.display='none';});
+  const e=document.getElementById('ts-'+s);if(e)e.style.display='block';
+  document.querySelectorAll('#view-trainer .sidebar .nav-item').forEach(n=>{n.classList.toggle('active',n.getAttribute('onclick')==="showTS('"+s+"')");});
+}
+
+function showAS(s){
+  asSections.forEach(x=>{const e=document.getElementById('as-'+x);if(e)e.style.display='none';});
+  const e=document.getElementById('as-'+s);if(e)e.style.display='block';
+  document.querySelectorAll('#view-admin .sidebar .nav-item').forEach(n=>{n.classList.toggle('active',n.getAttribute('onclick')==="showAS('"+s+"')");});
+}
+
+function switchTab(el,prefix){
+  const bar=el.closest('.tab-bar');
+  const tabs=[...bar.querySelectorAll('.tab')];
+  const idx=tabs.indexOf(el);
+  tabs.forEach((t,i)=>t.classList.toggle('active',i===idx));
+  const content=bar.nextElementSibling.closest ? bar.parentElement : bar.parentNode;
+  const panels=[...content.children].filter(c=>c.id&&c.id.startsWith(prefix+'-tab'));
+  panels.forEach((p,i)=>p.style.display=i===idx?'block':'none');
+}
+
+function toggleNotif(id){
+  const p=document.getElementById(id);
+  p.classList.toggle('open');
+}
+
+function selectRole(r){
+  document.getElementById('trainerRole').classList.toggle('active',r==='trainer');
+  document.getElementById('adminRole').classList.toggle('active',r==='admin');
+  const btn=document.querySelector('#view-login .btn.primary');
+  btn.textContent=r==='trainer'?'Sign in as Trainer →':'Sign in as Admin →';
+}
+
+function calcWater(){
+  const inputs=document.querySelectorAll('#ts-watercan input[placeholder]');
+  let ro=parseInt(inputs[0]?.value)||0, bis=parseInt(inputs[1]?.value)||0;
+  const tot=document.getElementById('totalCans');
+  const amt=document.getElementById('totalAmt');
+  if(tot)tot.value=ro+bis;
+  if(amt)amt.value='₹'+(ro*40+bis*120);
+}
+</script>
